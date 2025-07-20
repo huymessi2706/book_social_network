@@ -1,6 +1,5 @@
 package com.devteria.profile.controller;
 
-import com.devteria.profile.dto.request.ProfileCreateRequest;
 import com.devteria.profile.dto.response.UserProfileResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -11,13 +10,9 @@ import com.devteria.profile.service.UserProfileService;
 @RestController
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@RequestMapping("/users")
 public class UserProfileController {
     UserProfileService userProfileService;
-
-    @PostMapping("/users")
-    UserProfileResponse createUserProfile(@RequestBody ProfileCreateRequest profileCreateRequest){
-        return userProfileService.createUserProfile(profileCreateRequest);
-    }
 
     @GetMapping("/{id}")
     UserProfileResponse getUserProfile(@PathVariable String id){
