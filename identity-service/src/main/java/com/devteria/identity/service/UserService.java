@@ -52,8 +52,9 @@ public class UserService {
         user.setRoles(roles);
         user = userRepository.save(user);
 
-        ProfileCreationRequest profileCreationRequest = profileMapper.toProfileCreationRequest(user);
+        ProfileCreationRequest profileCreationRequest = profileMapper.toProfileCreationRequest(request);
         profileCreationRequest.setUserId(user.getId());
+        log.info("Profile creation request: {}", profileCreationRequest);
         profileClient.createProfile(profileCreationRequest);
 
         return userMapper.toUserResponse(user);
@@ -87,6 +88,7 @@ public class UserService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
     public List<UserResponse> getUsers() {
         log.info("In method get Users");
         return userRepository.findAll().stream().map(userMapper::toUserResponse).toList();

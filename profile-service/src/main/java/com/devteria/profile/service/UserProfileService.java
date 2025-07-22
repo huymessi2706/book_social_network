@@ -7,8 +7,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import com.devteria.profile.mapper.UserProfileMapper;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import com.devteria.profile.repository.UserProfileRepository;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +30,11 @@ public class UserProfileService {
     public UserProfileResponse getUserProfile(String id){
         UserProfile userProfile = userRepository.findById(id).orElseThrow(() -> new RuntimeException("UserProfile not found"));
         return mapper.convertToUserProfileResponse(userProfile);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserProfileResponse> getAllUserProfiles(){
+        return  userRepository.findAll().stream().map(mapper::convertToUserProfileResponse).toList();
     }
 
     public String deleteUserProfile(String id){
