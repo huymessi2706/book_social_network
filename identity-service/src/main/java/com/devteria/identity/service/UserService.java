@@ -57,7 +57,12 @@ public class UserService {
         log.info("Profile creation request: {}", profileCreationRequest);
         profileClient.createProfile(profileCreationRequest);
 
-        return userMapper.toUserResponse(user);
+        UserResponse userResponse= userMapper.toUserResponse(user);
+        userResponse.setDob(request.getDob());
+        userResponse.setFirstName(request.getFirstName());
+        userResponse.setLastName(request.getLastName());
+
+        return userResponse;
     }
 
     public UserResponse getMyInfo() {

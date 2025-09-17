@@ -9,6 +9,7 @@ import org.springframework.web.service.annotation.PostExchange;
 import reactor.core.publisher.Mono;
 
 public interface IdentityClient {
+    //Use http interface of spring 6
     @PostExchange(url = "/auth/introspect", contentType = MediaType.APPLICATION_JSON_VALUE)
     Mono<ApiResponse<IntrospectResponse>>  introspect(@RequestBody IntrospectRequest introspectRequest);
 }
