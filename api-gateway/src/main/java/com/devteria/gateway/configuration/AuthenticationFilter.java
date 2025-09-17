@@ -40,7 +40,7 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     ObjectMapper objectMapper;
 
     @NonFinal
-    private String [] publicEndpoint = {"/identity/auth/.*", "/identity/users/registration", "/profile/users"};
+    private String [] publicEndpoint = {"/identity/auth/.*", "/identity/users/registration"};
 
     @Override
     public int getOrder() {
