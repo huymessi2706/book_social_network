@@ -2,11 +2,11 @@ package com.devteria.identity.service;
 
 import java.util.HashSet;
 import java.util.List;
-
 import com.devteria.identity.dto.request.ProfileCreationRequest;
 import com.devteria.identity.mapper.ProfileMapper;
 import com.devteria.identity.repository.httpclient.ProfileClient;
 import jakarta.transaction.Transactional;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,6 +38,7 @@ public class UserService {
     PasswordEncoder passwordEncoder;
     ProfileClient profileClient;
     ProfileMapper  profileMapper;
+    KafkaTemplate<String, String> kafkaTemplate;
 
     @Transactional
     public UserResponse createUser(UserCreationRequest request) {
@@ -61,6 +62,8 @@ public class UserService {
         userResponse.setDob(request.getDob());
         userResponse.setFirstName(request.getFirstName());
         userResponse.setLastName(request.getLastName());
+
+        kafkaTemplate.send("onboard-successful", "Welcome to DevLord " + user.getUsername());
 
         return userResponse;
     }
