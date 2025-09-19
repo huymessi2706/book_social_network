@@ -2,6 +2,8 @@ package com.devteria.identity.service;
 
 import java.util.HashSet;
 import java.util.List;
+
+import com.devteria.event.dto.NotificationEvent;
 import com.devteria.identity.dto.request.ProfileCreationRequest;
 import com.devteria.identity.mapper.ProfileMapper;
 import com.devteria.identity.repository.httpclient.ProfileClient;
@@ -38,7 +40,7 @@ public class UserService {
     PasswordEncoder passwordEncoder;
     ProfileClient profileClient;
     ProfileMapper  profileMapper;
-    KafkaTemplate<String, String> kafkaTemplate;
+    KafkaTemplate<String, Object> kafkaTemplate;
 
     @Transactional
     public UserResponse createUser(UserCreationRequest request) {
@@ -58,14 +60,19 @@ public class UserService {
         log.info("Profile creation request: {}", profileCreationRequest);
         profileClient.createProfile(profileCreationRequest);
 
-        UserResponse userResponse= userMapper.toUserResponse(user);
-        userResponse.setDob(request.getDob());
-        userResponse.setFirstName(request.getFirstName());
-        userResponse.setLastName(request.getLastName());
+        NotificationEvent notificationEvent = NotificationEvent.builder()
+                .channel("EMAIL")
+                .recipient(request.getEmail())
+                .subject("Welcome to bookteria")
+                .body("Hello " + request.getUsername())
+                .build();
 
-        kafkaTemplate.send("onboard-successful", "Welcome to DevLord " + user.getUsername());
+        kafkaTemplate.send("notification-delivery", notificationEvent);
 
-        return userResponse;
+        var userCreationResponse = userMapper.toUserResponse(user);
+        userCreationResponse.setId(user.getId());
+
+        return userCreationResponse;
     }
 
     public UserResponse getMyInfo() {

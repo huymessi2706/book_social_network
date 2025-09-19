@@ -1,6 +1,6 @@
 package com.devteria.profile.controller;
 
-import com.devteria.profile.dto.request.ProfileCreateRequest;
+import com.devteria.profile.dto.request.ProfileCreationRequest;
 import com.devteria.profile.dto.response.UserProfileResponse;
 import com.devteria.profile.service.UserProfileService;
 import lombok.AccessLevel;
@@ -16,7 +16,7 @@ public class InternalUserProfileController {
     UserProfileService userProfileService;
 
     @PostMapping
-    UserProfileResponse createUserProfile(@RequestBody ProfileCreateRequest profileCreateRequest){
+    UserProfileResponse createUserProfile(@RequestBody ProfileCreationRequest profileCreateRequest){
         return userProfileService.createUserProfile(profileCreateRequest);
     }
 }

@@ -1,12 +1,12 @@
 package com.devteria.profile.mapper;
 
+import com.devteria.profile.dto.request.ProfileCreationRequest;
 import com.devteria.profile.entity.UserProfile;
-import com.devteria.profile.dto.request.ProfileCreateRequest;
 import com.devteria.profile.dto.response.UserProfileResponse;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface UserProfileMapper {
-    UserProfile convertToUserProfile(ProfileCreateRequest profileCreateRequest);
+    UserProfile convertToUserProfile(ProfileCreationRequest profileCreateRequest);
     UserProfileResponse convertToUserProfileResponse(UserProfile userProfile);
 }

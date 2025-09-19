@@ -1,7 +1,7 @@
 package com.devteria.profile.service;
 
+import com.devteria.profile.dto.request.ProfileCreationRequest;
 import com.devteria.profile.entity.UserProfile;
-import com.devteria.profile.dto.request.ProfileCreateRequest;
 import com.devteria.profile.dto.response.UserProfileResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +10,6 @@ import com.devteria.profile.mapper.UserProfileMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import com.devteria.profile.repository.UserProfileRepository;
-
 import java.util.List;
 
 @Service
@@ -20,7 +19,7 @@ public class UserProfileService {
     UserProfileRepository userRepository;
     UserProfileMapper mapper;
 
-    public UserProfileResponse createUserProfile(ProfileCreateRequest profileCreateRequest) {
+    public UserProfileResponse createUserProfile(ProfileCreationRequest profileCreateRequest) {
         UserProfile userProfile = mapper.convertToUserProfile(profileCreateRequest);
 
         userRepository.save(userProfile);
