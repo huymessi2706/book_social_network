@@ -1,5 +1,6 @@
 package com.devteria.post.service;
 
+import com.devteria.post.dto.PageResponse;
 import com.devteria.post.dto.request.PostRequest;
 import com.devteria.post.dto.response.PostResponse;
 import com.devteria.post.entity.Post;
@@ -8,12 +9,16 @@ import com.devteria.post.repository.PostRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
-import java.util.List;
 import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -38,13 +43,21 @@ public class PostService {
         return postMapper.toPostResponse(post);
     }
 
-    public List<PostResponse> getMyPosts(){
+    public PageResponse<PostResponse> getMyPosts(int page, int size){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String userId =  authentication.getName();
 
-        List<Post> myPosts = postRepository.getPostsByUserId(userId);
+        Pageable pageable = PageRequest.of(page-1, size,  Sort.by("createdDate").descending());
+        Page<Post> pagedPost = postRepository.getPostsByUserId(userId, pageable);
 
-        return myPosts.stream().map(postMapper::toPostResponse).collect(Collectors.toList());
+        return PageResponse.<PostResponse>builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(pagedPost.getTotalPages())
+                .totalElements(pagedPost.getTotalElements())
+                .totalPages(pagedPost.getTotalPages())
+                .data(pagedPost.get().map(postMapper::toPostResponse).collect(Collectors.toList()))
+                .build();
     }
 
 }
