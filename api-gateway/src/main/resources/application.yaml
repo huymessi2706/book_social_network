@@ -28,3 +28,9 @@ spring:
             - Path=${app.prefix}/notification/**
           filters:
             - StripPrefix=2
+        - id: post_service
+          uri: http://localhost:8084
+          predicates:
+            - Path=${app.prefix}/post/**
+          filters:
+            - StripPrefix=2
