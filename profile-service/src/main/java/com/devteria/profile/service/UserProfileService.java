@@ -3,6 +3,8 @@ package com.devteria.profile.service;
 import com.devteria.profile.dto.request.ProfileCreationRequest;
 import com.devteria.profile.entity.UserProfile;
 import com.devteria.profile.dto.response.UserProfileResponse;
+import com.devteria.profile.exception.AppException;
+import com.devteria.profile.exception.ErrorCode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,6 +25,12 @@ public class UserProfileService {
         UserProfile userProfile = mapper.convertToUserProfile(profileCreateRequest);
 
         userRepository.save(userProfile);
+        return mapper.convertToUserProfileResponse(userProfile);
+    }
+
+    public UserProfileResponse getUserByUserId(String userId){
+        UserProfile userProfile = userRepository.getUserProfileByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         return mapper.convertToUserProfileResponse(userProfile);
     }
 

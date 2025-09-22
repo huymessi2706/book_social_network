@@ -25,6 +25,8 @@ public class UserProfile {
     @Property("user_id")
     String userId;
 
+    String username;
+
     String firstName;
     String lastName;
     LocalDate dob;

@@ -19,4 +19,9 @@ public class InternalUserProfileController {
     UserProfileResponse createUserProfile(@RequestBody ProfileCreationRequest profileCreateRequest){
         return userProfileService.createUserProfile(profileCreateRequest);
     }
+
+    @GetMapping("/{userId}")
+    UserProfileResponse getUserProfile(@PathVariable String userId){
+        return userProfileService.getUserByUserId(userId);
+    }
 }

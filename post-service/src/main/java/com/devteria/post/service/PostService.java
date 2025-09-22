@@ -3,9 +3,11 @@ package com.devteria.post.service;
 import com.devteria.post.dto.PageResponse;
 import com.devteria.post.dto.request.PostRequest;
 import com.devteria.post.dto.response.PostResponse;
+import com.devteria.post.dto.response.UserProfileResponse;
 import com.devteria.post.entity.Post;
 import com.devteria.post.mapper.PostMapper;
 import com.devteria.post.repository.PostRepository;
+import com.devteria.post.repository.httpClient.ProfileClient;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -27,6 +29,7 @@ public class PostService {
     PostRepository postRepository;
     PostMapper postMapper;
     DateTimeFormatter dateTimeFormatter;
+    ProfileClient profileClient;
 
     public PostResponse createPost(PostRequest postRequest) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -41,8 +44,10 @@ public class PostService {
 
         postRepository.save(post);
 
+        UserProfileResponse userProfileResponse = profileClient.getUserProfile(userId);
         var postResponse = postMapper.toPostResponse(post);
         postResponse.setCreated(dateTimeFormatter.format(post.getCreatedDate()));
+        postResponse.setUsername(userProfileResponse.getUsername());
 
         return postResponse;
     }
@@ -54,9 +59,12 @@ public class PostService {
         Pageable pageable = PageRequest.of(page-1, size,  Sort.by("createdDate").descending());
         Page<Post> pagedPost = postRepository.getPostsByUserId(userId, pageable);
 
+        UserProfileResponse userProfileResponse = profileClient.getUserProfile(userId);
+
         var postList = pagedPost.get().map(post -> {
                     var postResponse = postMapper.toPostResponse(post);
                     postResponse.setCreated(dateTimeFormatter.format(post.getCreatedDate()));
+                    postResponse.setUsername(userProfileResponse.getUsername());
                     return postResponse;
                 }
         ).collect(Collectors.toList());
