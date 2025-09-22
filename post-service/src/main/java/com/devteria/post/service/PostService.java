@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 public class PostService {
     PostRepository postRepository;
     PostMapper postMapper;
+    DateTimeFormatter dateTimeFormatter;
 
     public PostResponse createPost(PostRequest postRequest) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -40,7 +41,10 @@ public class PostService {
 
         postRepository.save(post);
 
-        return postMapper.toPostResponse(post);
+        var postResponse = postMapper.toPostResponse(post);
+        postResponse.setCreated(dateTimeFormatter.format(post.getCreatedDate()));
+
+        return postResponse;
     }
 
     public PageResponse<PostResponse> getMyPosts(int page, int size){
@@ -50,13 +54,20 @@ public class PostService {
         Pageable pageable = PageRequest.of(page-1, size,  Sort.by("createdDate").descending());
         Page<Post> pagedPost = postRepository.getPostsByUserId(userId, pageable);
 
+        var postList = pagedPost.get().map(post -> {
+                    var postResponse = postMapper.toPostResponse(post);
+                    postResponse.setCreated(dateTimeFormatter.format(post.getCreatedDate()));
+                    return postResponse;
+                }
+        ).collect(Collectors.toList());
+
         return PageResponse.<PostResponse>builder()
                 .currentPage(page)
                 .pageSize(size)
                 .totalPages(pagedPost.getTotalPages())
                 .totalElements(pagedPost.getTotalElements())
                 .totalPages(pagedPost.getTotalPages())
-                .data(pagedPost.get().map(postMapper::toPostResponse).collect(Collectors.toList()))
+                .data(postList)
                 .build();
     }
 
