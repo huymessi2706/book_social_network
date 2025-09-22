@@ -34,3 +34,9 @@ spring:
             - Path=${app.prefix}/post/**
           filters:
             - StripPrefix=2
+        - id: file_service
+          uri: http://localhost:8085
+          predicates:
+            - Path=${app.prefix}/file/**
+          filters:
+            - StripPrefix=2
