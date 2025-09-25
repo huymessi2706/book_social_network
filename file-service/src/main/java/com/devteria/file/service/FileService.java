@@ -1,28 +1,38 @@
 package com.devteria.file.service;
 
+import com.devteria.file.dto.response.FileResponse;
+import com.devteria.file.mapper.FileMapper;
+import com.devteria.file.repository.FileMgmtRepository;
+import com.devteria.file.repository.FileRepository;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
-import java.nio.file.*;
-import java.util.Objects;
-import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class FileService {
-    public Object uploadFile (MultipartFile file) throws IOException {
-        String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
+    FileRepository fileRepository;
+    FileMgmtRepository fileMgmtRepository;
+    FileMapper  fileMapper;
 
-        String fileName = (Objects.isNull(extension)) ?
-                UUID.randomUUID().toString() :
-                UUID.randomUUID().toString() + "." + extension;
+    public FileResponse uploadFile (MultipartFile file) throws IOException {
+        var fileInfo = fileRepository.store(file);
 
-        Path folder = Paths.get("D:/Back-end_jva/upload");
+        var fileMgmt = fileMapper.fileInfoToFileMgmt(fileInfo);
 
-        Path filePath = folder.resolve(fileName).normalize().toAbsolutePath();
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        fileMgmt.setOwnerId(userId);
 
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        fileMgmt = fileMgmtRepository.save(fileMgmt);
 
-        return null;
+        return FileResponse.builder()
+                .originalFilename(fileMgmt.getId())
+                .url(fileInfo.getUrl())
+                .build();
     }
 }
