@@ -1,12 +1,16 @@
 package com.devteria.file.service;
 
+import com.devteria.file.dto.FileData;
 import com.devteria.file.dto.response.FileResponse;
+import com.devteria.file.exception.AppException;
+import com.devteria.file.exception.ErrorCode;
 import com.devteria.file.mapper.FileMapper;
 import com.devteria.file.repository.FileMgmtRepository;
 import com.devteria.file.repository.FileRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.core.io.Resource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,5 +38,11 @@ public class FileService {
                 .originalFilename(fileMgmt.getId())
                 .url(fileInfo.getUrl())
                 .build();
+    }
+
+    public FileData downloadFile (String fileId) throws IOException {
+        var fileMgmt = fileMgmtRepository.findById(fileId).orElseThrow(() -> new AppException(ErrorCode.FILE_NOT_FOUND));
+
+        return new FileData(fileMgmt.getContentType(), fileRepository.readFile(fileMgmt));
     }
 }

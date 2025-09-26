@@ -1,9 +1,12 @@
 package com.devteria.file.repository;
 
 import com.devteria.file.dto.FileInfo;
+import com.devteria.file.entity.FileMgmt;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
@@ -45,5 +48,13 @@ public class FileRepository {
                 .md5Checksum(DigestUtils.md5DigestAsHex(file.getInputStream()))
                 .url(prefix + fileName)
                 .build();
+    }
+
+    public Resource readFile (FileMgmt fileMgmt) throws IOException {
+        var pathFile = Path.of(fileMgmt.getPath());
+
+        var bytes = Files.readAllBytes(pathFile);
+
+        return  new ByteArrayResource(bytes);
     }
 }
