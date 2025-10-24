@@ -40,3 +40,9 @@ spring:
             - Path=${app.prefix}/file/**
           filters:
             - StripPrefix=2
+        - id: chat_service
+          uri: http://localhost:8086
+          predicates:
+            - Path=${app.prefix}/chat/**
+          filters:
+            - StripPrefix=2

@@ -1,6 +1,7 @@
 package com.devteria.profile.controller;
 
 import com.devteria.profile.dto.request.ProfileCreationRequest;
+import com.devteria.profile.dto.response.ApiResponse;
 import com.devteria.profile.dto.response.UserProfileResponse;
 import com.devteria.profile.service.UserProfileService;
 import lombok.AccessLevel;
@@ -16,12 +17,16 @@ public class InternalUserProfileController {
     UserProfileService userProfileService;
 
     @PostMapping
-    UserProfileResponse createUserProfile(@RequestBody ProfileCreationRequest profileCreateRequest){
-        return userProfileService.createUserProfile(profileCreateRequest);
+    ApiResponse<UserProfileResponse> createUserProfile(@RequestBody ProfileCreationRequest profileCreateRequest){
+        return ApiResponse.<UserProfileResponse>builder()
+                .result(userProfileService.createUserProfile(profileCreateRequest))
+                .build();
     }
 
     @GetMapping("/{userId}")
-    UserProfileResponse getUserProfile(@PathVariable String userId){
-        return userProfileService.getUserByUserId(userId);
+    ApiResponse<UserProfileResponse> getUserProfile(@PathVariable String userId){
+        return ApiResponse.<UserProfileResponse>builder()
+                .result(userProfileService.getUserByUserId(userId))
+                .build();
     }
 }

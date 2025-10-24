@@ -1,6 +1,7 @@
 package com.devteria.profile.service;
 
 import com.devteria.profile.dto.request.ProfileCreationRequest;
+import com.devteria.profile.dto.request.SearchUserRequest;
 import com.devteria.profile.dto.request.UpdateProfileRequest;
 import com.devteria.profile.entity.UserProfile;
 import com.devteria.profile.dto.response.UserProfileResponse;
@@ -11,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import com.devteria.profile.mapper.UserProfileMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,9 @@ import com.devteria.profile.repository.UserProfileRepository;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -26,6 +30,7 @@ public class UserProfileService {
     UserProfileRepository userRepository;
     UserProfileMapper mapper;
     FileClient  fileClient;
+    private final UserProfileRepository userProfileRepository;
 
     public UserProfileResponse createUserProfile(ProfileCreationRequest profileCreateRequest) {
         UserProfile userProfile = mapper.convertToUserProfile(profileCreateRequest);
@@ -37,6 +42,7 @@ public class UserProfileService {
     public UserProfileResponse getUserByUserId(String userId){
         UserProfile userProfile = userRepository.getUserProfileByUserId(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        log.info(userProfile.getUserId() + " " + userProfile.getUsername());
         return mapper.convertToUserProfileResponse(userProfile);
     }
 
@@ -83,5 +89,14 @@ public class UserProfileService {
         userProfile.setAvatar(fileResponse.getUrl());
 
         return mapper.convertToUserProfileResponse(userRepository.save(userProfile));
+    }
+
+    public List<UserProfileResponse> search(SearchUserRequest request){
+        var currentUserId = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        var listUserProfiles = userProfileRepository.findAllByUsernameLike(request.getKeyword());
+
+        return listUserProfiles.stream().filter(userProfile -> !userProfile.getUserId().equals(currentUserId))
+                .map(mapper::convertToUserProfileResponse).collect(Collectors.toList());
     }
 }
