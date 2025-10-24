@@ -27,6 +27,8 @@ public class UserProfile {
 
     String username;
 
+    String avatar;
+
     String firstName;
     String lastName;
     LocalDate dob;

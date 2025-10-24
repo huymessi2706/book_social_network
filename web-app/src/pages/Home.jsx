@@ -31,10 +31,10 @@ export default function Home() {
     setLoading(true);
     getMyPosts(page)
       .then((response) => {
-        setTotalPages(response.data.totalPages);
-        setPosts((prevPosts) => [...prevPosts, ...response.data.data]);
-        setHasMore(response.data.data.length > 0);
-        console.log("loaded posts:", response.data);
+        setTotalPages(response.data.result.totalPages);
+        setPosts((prevPosts) => [...prevPosts, ...response.data.result.data]);
+        setHasMore(response.data.result.data.length > 0);
+        console.log("loaded posts:", response.data.result);
       })
       .catch((error) => {
         if (error.response.status === 401) {

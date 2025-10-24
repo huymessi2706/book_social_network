@@ -14,6 +14,7 @@ public class UserProfileResponse {
     String id;
     String username;
     String email;
+    String avatar;
     String firstName;
     String lastName;
     LocalDate dob;

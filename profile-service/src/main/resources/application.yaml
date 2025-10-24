@@ -10,3 +10,6 @@ spring:
       username: neo4j
       password: huyhuyhuy123
 
+app:
+  services:
+    file : http://localhost:8085
