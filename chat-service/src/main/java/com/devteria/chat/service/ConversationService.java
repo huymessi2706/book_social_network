@@ -37,16 +37,14 @@ public class ConversationService {
     public List<ConversationResponse> myConversations() {
         var listConversation = conversationRepository.findAllByParticipantIdsContains(getUserId());
 
-        return listConversation.stream().map(conversationMapper::toConversationResponse).toList();
+        return listConversation.stream().map(this::toConversationResponse).toList();
     }
 
     public ConversationResponse create(ConversationRequest request) {
-        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
-        log.info(userId);
         var participantId = request.getParticipantIds().getFirst();
         var sortedParticipants = request.getParticipantIds().stream().sorted().toList();
 
-        UserProfileResponse currentUserInfo = profileClient.getProfile(userId).getResult();
+        UserProfileResponse currentUserInfo = profileClient.getProfile(getUserId()).getResult();
         UserProfileResponse participantInfo = profileClient.getProfile(participantId).getResult();
 
         log.info(currentUserInfo.getUserId());
@@ -101,6 +99,9 @@ public class ConversationService {
                     conversationResponse.setConversationName(participantInfo.getUsername());
                     conversationResponse.setConversationAvatar(participantInfo.getAvatar());
                 });
+
+        log.info(conversationResponse.getConversationName());
+        log.info(conversationResponse.getConversationAvatar());
 
         return conversationResponse;
     }

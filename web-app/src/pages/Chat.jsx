@@ -101,7 +101,6 @@ export default function Chat() {
     setError(null);
     try {
       const response = await getMyConversations();
-      console.log(response)
       setConversations(response?.data?.result || []);
     } catch (err) {
       console.error("Error fetching conversations:", err);
