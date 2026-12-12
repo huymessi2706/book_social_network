@@ -5,7 +5,7 @@ server:
 
 app:
   api:
-    brevo: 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
+    brevo: ${BREVO_API_KEY:}
 
 spring:
   application:

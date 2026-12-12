@@ -141,6 +141,7 @@
 					<excludes>
 						<exclude>com/devteria/profile/dto/**</exclude>
 						<exclude>com/devteria/profile/entity/**</exclude>
+						<exclude>com/devteria/event/dto/**</exclude>
 						<exclude>com/devteria/profile/mapper/**</exclude>
 						<exclude>com/devteria/profile/configuration/**</exclude>
 					</excludes>
